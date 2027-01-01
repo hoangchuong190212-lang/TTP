@@ -1,0 +1,25 @@
+name: Build JAR
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Giải nén mã nguồn
+        run: |
+          ZIP=$(ls otherworld-*-source.zip | sort -V | tail -1)
+          unzip -q "$ZIP" -d mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10'
+      - name: Build
+        working-directory: mod
+        run: gradle build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: otherworld-jar
+          path: mod/build/libs/*.jar
